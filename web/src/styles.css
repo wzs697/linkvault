@@ -26,13 +26,15 @@ body {
 }
 
 .card {
-  width: min(640px, 100%);
+  width: 460px;
+  max-width: calc(100vw - 32px);
   background: #fff;
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 24px;
   padding: 40px;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.04);
 }
+.card.list-card { width: 720px; }
 
 .brand { display: flex; align-items: center; gap: 14px; }
 .brand-logo {
@@ -124,7 +126,21 @@ button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; transfor
   margin: 22px 0 12px;
 }
 
-.list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.list {
+  list-style: none;
+  padding: 2px 6px 2px 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.list::-webkit-scrollbar { width: 6px; }
+.list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.list::-webkit-scrollbar-track { background: transparent; }
 .list li {
   display: flex;
   align-items: center;

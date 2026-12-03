@@ -180,7 +180,7 @@ export default function App() {
   }
 
   return (
-    <div className="card">
+    <div className="card list-card">
       <div className="head">
         <div className="brand">
           <div className="brand-logo"><BookmarkIcon /></div>

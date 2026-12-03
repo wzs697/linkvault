@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.db
+data/
+web/node_modules/
+web/dist/
+.git/
+.playwright-cli/
+npm*.log
+npm*.out
+npm*.err
+.DS_Store
+Thumbs.db

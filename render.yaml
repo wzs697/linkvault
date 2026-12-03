@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: linkvault
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DB_FILE
+        value: /app/data/bookmarks.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PYTHONUNBUFFERED
+        value: "1"

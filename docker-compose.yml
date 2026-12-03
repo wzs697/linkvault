@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_FILE: /app/data/bookmarks.db
+      JWT_SECRET: ${JWT_SECRET:-linkvault-dev-only-secret-change-me-32b}
+    volumes:
+      - linkvault_data:/app/data
+
+volumes:
+  linkvault_data:

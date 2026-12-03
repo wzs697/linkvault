@@ -12,6 +12,13 @@ export default function App() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [toast, setToast] = useState("");
+  const [busy, setBusy] = useState("");
+
+  function showToast(message: string) {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2000);
+  }
 
   async function request(path: string, options: RequestInit = {}) {
     const headers: Record<string, string> = {
@@ -35,6 +42,7 @@ export default function App() {
 
   async function auth(mode: "login" | "register") {
     setError("");
+    setBusy(mode);
     try {
       const data = await request(`/auth/${mode}`, {
         method: "POST",
@@ -42,8 +50,11 @@ export default function App() {
       });
       localStorage.setItem("token", data.token);
       setToken(data.token);
+      showToast(mode === "login" ? "登录成功" : "注册成功");
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy("");
     }
   }
 
@@ -62,6 +73,7 @@ export default function App() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    setBusy("submit");
     try {
       await request(editingId ? `/bookmarks/${editingId}` : "/bookmarks", {
         method: editingId ? "PUT" : "POST",
@@ -70,9 +82,12 @@ export default function App() {
       setTitle("");
       setUrl("");
       setEditingId(null);
+      showToast(editingId ? "已保存" : "已添加");
       await load();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy("");
     }
   }
 
@@ -90,13 +105,18 @@ export default function App() {
   }
 
   async function remove(id: number) {
+    if (!window.confirm("确定删除这条书签吗？")) return;
     setError("");
+    setBusy("delete");
     try {
       await request(`/bookmarks/${id}`, { method: "DELETE" });
       if (editingId === id) cancelEdit();
+      showToast("已删除");
       await load();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy("");
     }
   }
 
@@ -124,12 +144,15 @@ export default function App() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <div className="row">
-          <button onClick={() => auth("login")}>登录</button>
-          <button className="ghost" onClick={() => auth("register")}>
-            注册
+          <button onClick={() => auth("login")} disabled={busy !== ""}>
+            {busy === "login" ? "处理中..." : "登录"}
+          </button>
+          <button className="ghost" onClick={() => auth("register")} disabled={busy !== ""}>
+            {busy === "register" ? "处理中..." : "注册"}
           </button>
         </div>
         {error && <p className="err">{error}</p>}
+        {toast && <div className="toast">{toast}</div>}
       </div>
     );
   }
@@ -155,14 +178,17 @@ export default function App() {
           onChange={(e) => setUrl(e.target.value)}
           required
         />
-        <button type="submit">{editingId ? "保存" : "添加"}</button>
+        <button type="submit" disabled={busy !== ""}>
+          {busy === "submit" ? "处理中..." : editingId ? "保存" : "添加"}
+        </button>
         {editingId && (
-          <button type="button" className="ghost" onClick={cancelEdit}>
+          <button type="button" className="ghost" onClick={cancelEdit} disabled={busy !== ""}>
             取消
           </button>
         )}
       </form>
       {error && <p className="err">{error}</p>}
+      {toast && <div className="toast">{toast}</div>}
       <ul className="list">
         {bookmarks.map((b) => (
           <li key={b.id}>
@@ -173,11 +199,11 @@ export default function App() {
               <span>{b.url}</span>
             </div>
             <div className="actions">
-              <button className="ghost small" onClick={() => startEdit(b)}>
+              <button className="ghost small" onClick={() => startEdit(b)} disabled={busy !== ""}>
                 编辑
               </button>
-              <button className="ghost small" onClick={() => void remove(b.id)}>
-                删除
+              <button className="ghost small" onClick={() => void remove(b.id)} disabled={busy !== ""}>
+                {busy === "delete" ? "删除中..." : "删除"}
               </button>
             </div>
           </li>

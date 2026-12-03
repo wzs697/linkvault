@@ -3,6 +3,14 @@ import "./styles.css";
 
 type Bookmark = { id: number; title: string; url: string };
 
+function BookmarkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [token, setToken] = useState<string>(() => localStorage.getItem("token") ?? "");
   const [username, setUsername] = useState("");
@@ -130,19 +138,33 @@ export default function App() {
   if (!token) {
     return (
       <div className="card">
-        <h1>LinkVault</h1>
-        <p className="sub">登录或注册后管理你的书签</p>
-        <input
-          placeholder="用户名"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          placeholder="密码"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="brand">
+          <div className="brand-logo"><BookmarkIcon /></div>
+          <div>
+            <h1>LinkVault</h1>
+            <p className="tagline">你的链接，安全收好</p>
+          </div>
+        </div>
+        <p className="sub">登录或注册，开始整理你的收藏。</p>
+        <div className="field">
+          <label htmlFor="username">用户名</label>
+          <input
+            id="username"
+            placeholder="请输入用户名"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="password">密码</label>
+          <input
+            id="password"
+            placeholder="请输入密码"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
         <div className="row">
           <button onClick={() => auth("login")} disabled={busy !== ""}>
             {busy === "login" ? "处理中..." : "登录"}
@@ -160,14 +182,20 @@ export default function App() {
   return (
     <div className="card">
       <div className="head">
-        <h1>LinkVault</h1>
+        <div className="brand">
+          <div className="brand-logo"><BookmarkIcon /></div>
+          <div>
+            <h1>LinkVault</h1>
+            <p className="tagline">你的链接，安全收好</p>
+          </div>
+        </div>
         <button className="ghost" onClick={logout}>
           退出
         </button>
       </div>
-      <form onSubmit={submit} className="row">
+      <form onSubmit={submit} className="form-row">
         <input
-          placeholder="标题"
+          placeholder="书签标题"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -189,26 +217,36 @@ export default function App() {
       </form>
       {error && <p className="err">{error}</p>}
       {toast && <div className="toast">{toast}</div>}
+      <div className="divider" />
+      <p className="list-label">我的书签 · {bookmarks.length}</p>
       <ul className="list">
         {bookmarks.map((b) => (
           <li key={b.id}>
             <div className="bookmark-main">
-              <a href={b.url} target="_blank" rel="noreferrer">
-                {b.title}
-              </a>
-              <span>{b.url}</span>
+              <div className="favicon">{b.title.trim().charAt(0).toUpperCase() || "#"}</div>
+              <div className="bookmark-text">
+                <a href={b.url} target="_blank" rel="noreferrer">
+                  {b.title}
+                </a>
+                <span>{b.url}</span>
+              </div>
             </div>
             <div className="actions">
               <button className="ghost small" onClick={() => startEdit(b)} disabled={busy !== ""}>
                 编辑
               </button>
-              <button className="ghost small" onClick={() => void remove(b.id)} disabled={busy !== ""}>
+              <button className="danger small" onClick={() => void remove(b.id)} disabled={busy !== ""}>
                 {busy === "delete" ? "删除中..." : "删除"}
               </button>
             </div>
           </li>
         ))}
-        {bookmarks.length === 0 && <li className="empty">还没有书签，先添加一条吧</li>}
+        {bookmarks.length === 0 && (
+          <li className="empty">
+            <div className="empty-icon"><BookmarkIcon /></div>
+            <span>还没有书签，在上面添加第一条吧</span>
+          </li>
+        )}
       </ul>
     </div>
   );
